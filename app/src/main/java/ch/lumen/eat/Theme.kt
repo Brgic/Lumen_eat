@@ -29,6 +29,7 @@ private val Light = lightColorScheme(
     surfaceVariant = Color(0xFFEFEDE6), surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF7F5EF),
     surfaceContainer = Color(0xFFF4F2EA), surfaceContainerHigh = Color(0xFFEFEDE6), surfaceContainerHighest = Color(0xFFE8E5DC),
     outline = Color(0xFF8B897F), outlineVariant = Color(0xFFD9D6CB), surfaceTint = Color.Transparent,
+    inverseSurface = Color(0xFF30333A), inverseOnSurface = Color.White, inversePrimary = Yellow,
 )
 private val Dark = darkColorScheme(
     primary = Yellow, onPrimary = Ink, primaryContainer = Yellow, onPrimaryContainer = Ink,
@@ -38,6 +39,7 @@ private val Dark = darkColorScheme(
     onSurfaceVariant = Color(0xFFB5B3AB), surfaceVariant = Color(0xFF2A2C31), surfaceContainerLowest = Color(0xFF0C0E11),
     surfaceContainerLow = Color(0xFF181A1F), surfaceContainer = Color(0xFF1C1F24), surfaceContainerHigh = Color(0xFF25282E),
     surfaceContainerHighest = Color(0xFF30333A), outline = Color(0xFF8B897F), outlineVariant = Color(0xFF3C3F45), surfaceTint = Color.Transparent,
+    inverseSurface = Color(0xFF30333A), inverseOnSurface = Color.White, inversePrimary = Yellow,
 )
 
 @OptIn(ExperimentalTextApi::class)
