@@ -56,6 +56,17 @@ jobs:
           name: Bilder
           path: bilder
 
+      # Bilder für README und Kontrolle, auf eigenem Zweig ohne Verlauf
+      - name: Bilder ablegen
+        if: always() && hashFiles('bilder/*.png') != ''
+        run: |
+          cd bilder
+          git init -q -b bilder
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Bilder aus Build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" bilder
+
       # Immer gleiche Adresse für die neueste Version:
       # https://github.com/<owner>/<repo>/releases/latest/download/LumenEat.apk
       - name: Als Release veröffentlichen

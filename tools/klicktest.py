@@ -33,9 +33,11 @@ def tap(t, part=False, scroll=True):
         adb("shell", "input", "swipe", "500", "1500", "500", "900", "400"); time.sleep(1)
     shot("fehler"); sys.exit(f"Nicht gefunden: {t}\n{texts()}")
 
-def expect(t):
-    if not find(t, True):
-        shot("fehler"); sys.exit(f"Erwartet: {t}\n{texts()}")
+def expect(t, scroll=False):
+    for _ in range(6 if scroll else 1):
+        if find(t, True): return
+        if scroll: adb("shell", "input", "swipe", "500", "1500", "500", "1000", "400"); time.sleep(1)
+    shot("fehler"); sys.exit(f"Erwartet: {t}\n{texts()}")
 
 def shot(name):
     open(f"bilder/{name}.png", "wb").write(adb("exec-out", "screencap", "-p"))
@@ -50,7 +52,7 @@ tap(" Min.", True, False); time.sleep(1); expect("So geht es"); shot("2-rezept")
 adb("shell", "input", "keyevent", "BACK"); time.sleep(1)
 tap("Einkauf", scroll=False); expect("Einkaufsliste"); tap("gebraucht", True); expect("1 von"); shot("3-einkauf")
 tap("Einstellen", scroll=False); shot("4-einstellen")
-tap("Keto"); expect("Hauptgerichte"); shot("5-keto")
+tap("Keto"); expect("Hauptgerichte", True); shot("5-keto")
 tap("Schwein"); shot("6-ausschluss")
 tap("Menüplan", scroll=False); expect("g KH"); shot("7-ketoplan")
 adb("shell", "am", "force-stop", "ch.lumen.eat")
