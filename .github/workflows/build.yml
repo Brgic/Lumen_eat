@@ -34,6 +34,12 @@ jobs:
           name: LumenEat-APK
           path: LumenEat.apk
 
+      # Echtes Home Assistant mit leerer Einkaufsliste als Gegenstelle für den Klicktest
+      - name: Home Assistant starten
+        run: |
+          docker run -d --name ha -p 8123:8123 ghcr.io/home-assistant/home-assistant:stable
+          python3 tools/ha_test.py
+
       # Startet die fertige APK im Emulator, klickt sie durch und macht Bilder.
       # Erst wenn das klappt, wird veröffentlicht.
       - name: Emulator erlauben

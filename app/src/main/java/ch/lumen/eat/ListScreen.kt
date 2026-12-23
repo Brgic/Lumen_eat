@@ -26,12 +26,10 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -66,6 +64,7 @@ fun LazyListScope.listScreen(model: Model, bill: Bill, openPrice: (String) -> Un
         Column {
             Text("Einkaufsliste", style = MaterialTheme.typography.headlineMedium)
             Note("$done von ${bill.items.size + s.extras.size} im Wagen. Öl, Essig, Salz, Gewürze und Bouillon sind nicht eingerechnet.")
+            model.haStatus?.let { if (model.ha.connected) Note(if (it.error) "${it.text}. Häkchen werden nachgeholt, sobald es wieder geht." else it.text) }
         }
     }
     if (s.shops.size > 1 && bill.items.isNotEmpty()) block("compare", 14) { Compare(s, bill) }
@@ -96,6 +95,10 @@ fun LazyListScope.listScreen(model: Model, bill: Bill, openPrice: (String) -> Un
                 }
             }
         }
+    }
+    if (model.foreign.isNotEmpty()) {
+        block("foreign", 22) { Text("Auch auf der Liste", style = MaterialTheme.typography.headlineSmall) }
+        model.foreign.forEach { r -> block("r${r.uid}") { CheckRow(r.name, "aus Home Assistant", false, { model.finish(r) }) {} } }
     }
     block("add", 18) { AddExtra(model) }
     if (bill.atHome.isNotEmpty()) block("home", 22) {
@@ -138,7 +141,7 @@ private fun Compare(s: State, bill: Bill) {
                 Box(Modifier.weight(1f).height(24.dp)) {
                     Box(
                         Modifier.fillMaxWidth((cost / max).toFloat()).fillMaxHeight().clip(RoundedCornerShape(8.dp))
-                            .background(if (best) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest),
+                            .background(if (best) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
                     )
                 }
                 Text(chf(cost), Modifier.width(76.dp), textAlign = TextAlign.End, style = MaterialTheme.typography.titleSmall)
@@ -154,7 +157,7 @@ private fun CheckRow(title: String, sub: String?, on: Boolean, change: (Boolean)
             Modifier.weight(1f).toggleable(on, role = Role.Checkbox, onValueChange = change).padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(on, null, Modifier.padding(end = 14.dp), colors = CheckboxDefaults.colors(checkedColor = Yellow, checkmarkColor = Ink))
+            Checkbox(on, null, Modifier.padding(end = 14.dp))
             Column {
                 Text(
                     title, style = MaterialTheme.typography.titleMedium, textDecoration = if (on) TextDecoration.LineThrough else null,
@@ -202,8 +205,7 @@ private fun AddExtra(model: Model) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { add() },
         )
         FilledIconButton(
-            ::add, Modifier.padding(top = 8.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer),
+            ::add, Modifier.padding(top = 8.dp)
         ) { Icon(Icons.Default.Add, "Artikel hinzufügen") }
     }
 }

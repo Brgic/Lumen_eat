@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Lumen Eat</string>
     <color name="ic_bg">#16181C</color>
-    <style name="Theme.Eat" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.Eat" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/start</item>
     </style>
-    <color name="start">#FFD60A</color>
+    <color name="start">#0E110C</color>
 </resources>

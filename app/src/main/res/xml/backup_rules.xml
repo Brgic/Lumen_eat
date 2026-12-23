@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Der Home-Assistant-Token gehört nicht ins Backup -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="ha.xml" />
+</full-backup-content>

@@ -88,9 +88,11 @@ fun LazyListScope.optionsScreen(model: Model) {
         Text("Kochzeit höchstens", style = MaterialTheme.typography.titleMedium)
         Chips(listOf(20, 30, 45, 99), { if (it == 99) "Egal" else "$it Min." }, { it == s.maxMinutes }) { model.set(s.copy(maxMinutes = it).repair(), adapted) }
     }
+    section("Home Assistant") { HaSettings(model) }
+    section("Aussehen") { Look(model) }
 }
 
-private fun LazyListScope.section(title: String, content: @Composable () -> Unit) = block(title, 14) {
+fun LazyListScope.section(title: String, content: @Composable () -> Unit) = block(title, 14) {
     Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge)
@@ -135,12 +137,12 @@ private fun Stepper(label: String, value: Int, range: IntRange, change: (Int) ->
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Chips(items: List<T>, label: (T) -> String, on: (T) -> Boolean, no: Boolean = false, click: (T) -> Unit) =
+fun <T> Chips(items: List<T>, label: (T) -> String, on: (T) -> Boolean, no: Boolean = false, click: (T) -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { x ->
             FilterChip(
                 on(x), { click(x) }, { Text(label(x), textDecoration = if (no && on(x)) TextDecoration.LineThrough else null) },
-                colors = if (no) FilterChipDefaults.filterChipColors(selectedContainerColor = Red, selectedLabelColor = androidx.compose.ui.graphics.Color.White)
+                colors = if (no) FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.errorContainer, selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer)
                 else FilterChipDefaults.filterChipColors(),
             )
         }

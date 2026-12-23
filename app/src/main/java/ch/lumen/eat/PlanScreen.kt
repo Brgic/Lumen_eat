@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,7 +50,6 @@ fun LazyListScope.planScreen(model: Model, bill: Bill, open: (String) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 { model.set(s.newPlan(), "Neuer Plan erstellt") }, Modifier.weight(1f).height(56.dp),
-                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer),
             ) { Text("Neuer Plan") }
             if (bill.left < 0) OutlinedButton({
                 val n = s.optimise(s.slots.filter { it !in s.locked })
@@ -120,7 +118,7 @@ fun RecipeSheet(model: Model, slot: String, close: () -> Unit) {
     val r = RECIPE_BY_ID[s.plan[slot]]
     if (r == null) { close(); return }
     var choose by remember(slot) { mutableStateOf(false) }
-    ModalBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         // Bildschirm beim Kochen anlassen
         val view = LocalView.current
         DisposableEffect(view) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
