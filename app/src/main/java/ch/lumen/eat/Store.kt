@@ -24,7 +24,7 @@ object Store {
     fun read(text: String?): State {
         val d = State()
         val j = runCatching { JSONObject(text ?: return d) }.getOrElse { return d }
-        fun strings(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        fun strings(k: String) = j.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.get(it).toString() } } ?: emptyList()
         fun obj(k: String) = j.optJSONObject(k) ?: JSONObject()
         return runCatching {
             State(
