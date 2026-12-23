@@ -1,5 +1,6 @@
 package ch.lumen.eat
 
+import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import kotlin.math.roundToInt
 
 fun LazyListScope.planScreen(model: Model, bill: Bill, open: (String) -> Unit) {
@@ -122,6 +126,16 @@ fun RecipeSheet(model: Model, slot: String, close: () -> Unit) {
         // Bildschirm beim Kochen anlassen
         val view = LocalView.current
         DisposableEffect(view) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+        // Das Blatt hat ein eigenes Fenster: Leisten an die Farben der App anpassen
+        val night = LocalPalette.current.night
+        SideEffect {
+            val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+            if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+            WindowCompat.getInsetsController(window, view).run {
+                isAppearanceLightNavigationBars = !night
+                isAppearanceLightStatusBars = !night
+            }
+        }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp)) {
             Text("${WEEKDAYS[(s.start + slot.dropLast(1).toInt()) % 7]}, ${MEALS[slot.last()]} · ${r.minutes} Min.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(r.name, Modifier.padding(top = 4.dp, bottom = 16.dp), style = MaterialTheme.typography.headlineLarge)
