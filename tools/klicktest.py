@@ -68,7 +68,7 @@ def wait(what, test, secs=30):
 
 # --- Home Assistant: verbinden und in beide Richtungen abgleichen
 token = open("ha_token").read()
-ha_test.service("add_item", item="Milch")
+ha_test.service("add_item", item="Kaffee")
 tap("Einstellen", scroll=False); tap("Adresse"); adb("shell", "input", "text", "10.0.2.2:8123")
 adb("shell", "input", "keyevent", "BACK"); time.sleep(1)
 tap("Token"); adb("shell", "input", "text", "falsch"); adb("shell", "input", "keyevent", "BACK"); time.sleep(1)
@@ -81,18 +81,18 @@ expect("Abgeglichen"); shot("7b-verbunden")
 top(); tap("Einkauf", scroll=False)
 count = lambda: next((int(t.split(" von ")[0]) for t in texts() if " im Wagen" in t), -1)
 ticked = count()
-first = next(i for i in ha_test.items() if i["summary"] != "Milch" and i["status"] == "needs_action")
+first = next(i for i in ha_test.items() if i["summary"] != "Kaffee" and i["status"] == "needs_action")
 ha_test.service("update_item", item=first["uid"], status="completed")
 wait("Häkchen aus HA", lambda: count() == ticked + 1); shot("7c-liste")
-names = [i["summary"] for i in ha_test.items() if i["status"] == "needs_action" and i["summary"] != "Milch"]
-name = next(n for n in names if find(n.split(",")[0]))
+names = [i["summary"] for i in ha_test.items() if i["status"] == "needs_action" and i["summary"] != "Kaffee"]
+name = names[0]
 tap(name.split(",")[0]); wait("Häkchen aus der App", lambda: any(i["summary"] == name and i["status"] == "completed" for i in ha_test.items()))
-expect("Auch auf der Liste", True); tap("Milch"); wait("fremder Eintrag", lambda: any(i["summary"] == "Milch" and i["status"] == "completed" for i in ha_test.items()))
+expect("Auch auf der Liste", True); tap("Kaffee"); wait("fremder Eintrag", lambda: any(i["summary"] == "Kaffee" and i["status"] == "completed" for i in ha_test.items()))
 before = ha_test.items()
 top(); tap("Menüplan", scroll=False); tap("Neuer Plan")
 wait("neuer Plan", lambda: {i["summary"] for i in ha_test.items()} != {i["summary"] for i in before}); time.sleep(5)
 after = [i["summary"] for i in ha_test.items()]
-if len(after) != len(set(after)) or after.count("Milch") != 1: sys.exit(f"Doppelte oder fehlende Einträge: {after}")
+if len(after) != len(set(after)) or after.count("Kaffee") != 1: sys.exit(f"Doppelte oder fehlende Einträge: {after}")
 
 adb("shell", "am", "force-stop", "ch.lumen.eat")
 adb("shell", "am", "start", "-W", "-n", "ch.lumen.eat/.MainActivity"); time.sleep(5)
