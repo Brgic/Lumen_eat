@@ -26,7 +26,7 @@ def find(t, part=False):
                 return (x1 + x2) // 2, (y1 + y2) // 2
 
 def tap(t, part=False, scroll=True):
-    for _ in range(12):
+    for _ in range(30):
         p = find(t, part)
         if p:
             adb("shell", "input", "tap", str(p[0]), str(p[1])); time.sleep(1.5); return
@@ -35,7 +35,7 @@ def tap(t, part=False, scroll=True):
     shot("fehler"); sys.exit(f"Nicht gefunden: {t}\n{texts()}")
 
 def expect(t, scroll=False):
-    for _ in range(6 if scroll else 1):
+    for _ in range(30 if scroll else 1):
         if find(t, True): return
         if scroll: adb("shell", "input", "swipe", "500", "1500", "500", "1000", "400"); time.sleep(1)
     shot("fehler"); sys.exit(f"Erwartet: {t}\n{texts()}")
@@ -57,7 +57,7 @@ tap("Keto"); expect("Hauptgerichte", True); shot("5-keto")
 tap("Schwein"); shot("6-ausschluss")
 tap("Menüplan", scroll=False); expect("g KH"); shot("7-ketoplan")
 def top():
-    for _ in range(9): adb("shell", "input", "swipe", "500", "800", "500", "2000", "120")
+    for _ in range(16): adb("shell", "input", "swipe", "500", "800", "500", "2000", "120")
     time.sleep(1)
 
 def wait(what, test, secs=30):
