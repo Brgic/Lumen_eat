@@ -1,0 +1,67 @@
+name: APK bauen
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # für das öffentliche Release mit der APK
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Testen und Release-APK bauen
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/*.apk LumenEat.apk
+          echo "VERSION=$(grep -m1 versionName app/build.gradle | sed -E "s/.*'(.*)'.*/\1/")" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LumenEat-APK
+          path: LumenEat.apk
+
+      # Startet die fertige APK im Emulator, klickt sie durch und macht Bilder.
+      # Erst wenn das klappt, wird veröffentlicht.
+      - name: Emulator erlauben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: App durchklicken
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 tools/klicktest.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bilder
+          path: bilder
+
+      # Immer gleiche Adresse für die neueste Version:
+      # https://github.com/<owner>/<repo>/releases/latest/download/LumenEat.apk
+      - name: Als Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}-${{ github.run_number }}
+          name: Lumen Eat ${{ env.VERSION }} (Build ${{ github.run_number }})
+          make_latest: true
+          files: LumenEat.apk

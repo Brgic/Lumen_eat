@@ -1,0 +1,64 @@
+"""Klickt die installierte Release-APK im Emulator durch und legt Bilder in bilder/ ab."""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+def adb(*a):
+    return subprocess.run(["adb", *a], capture_output=True, check=True).stdout
+
+def nodes():
+    for _ in range(8):
+        adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
+        try:
+            return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/u.xml")).iter("node"))
+        except (ET.ParseError, subprocess.CalledProcessError):
+            time.sleep(1)
+    sys.exit("Keine Oberfläche lesbar")
+
+def texts():
+    return [n.get("text") or n.get("content-desc") for n in nodes() if n.get("text") or n.get("content-desc")]
+
+def find(t, part=False):
+    for n in nodes():
+        for v in (n.get("text"), n.get("content-desc")):
+            if v and (v == t or part and t in v):
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+                return (x1 + x2) // 2, (y1 + y2) // 2
+
+def tap(t, part=False, scroll=True):
+    for _ in range(12):
+        p = find(t, part)
+        if p:
+            adb("shell", "input", "tap", str(p[0]), str(p[1])); time.sleep(1.5); return
+        if not scroll: break
+        adb("shell", "input", "swipe", "500", "1500", "500", "900", "400"); time.sleep(1)
+    shot("fehler"); sys.exit(f"Nicht gefunden: {t}\n{texts()}")
+
+def expect(t):
+    if not find(t, True):
+        shot("fehler"); sys.exit(f"Erwartet: {t}\n{texts()}")
+
+def shot(name):
+    open(f"bilder/{name}.png", "wb").write(adb("exec-out", "screencap", "-p"))
+
+os.makedirs("bilder", exist_ok=True)
+adb("install", "-r", "LumenEat.apk")
+adb("logcat", "-c")
+adb("shell", "am", "start", "-W", "-n", "ch.lumen.eat/.MainActivity"); time.sleep(4)
+expect("Lumen Eat"); expect("Montag"); shot("1-plan")
+tap("tauschen", True); expect("Rückgängig")
+tap(" Min.", True, False); time.sleep(1); expect("So geht es"); shot("2-rezept")
+adb("shell", "input", "keyevent", "BACK"); time.sleep(1)
+tap("Einkauf", scroll=False); expect("Einkaufsliste"); tap("gebraucht", True); expect("1 von"); shot("3-einkauf")
+tap("Einstellen", scroll=False); shot("4-einstellen")
+tap("Keto"); expect("Hauptgerichte"); shot("5-keto")
+tap("Schwein"); shot("6-ausschluss")
+tap("Menüplan", scroll=False); expect("g KH"); shot("7-ketoplan")
+adb("shell", "am", "force-stop", "ch.lumen.eat")
+adb("shell", "cmd", "uimode", "night", "yes")
+adb("shell", "am", "start", "-W", "-n", "ch.lumen.eat/.MainActivity"); time.sleep(3)
+expect("Keto"); shot("8-dunkel")
+adb("shell", "input", "keyevent", "HOME"); time.sleep(1)
+adb("shell", "input", "swipe", "500", "1900", "500", "500", "200"); time.sleep(2); shot("9-symbol")
+if b"FATAL EXCEPTION" in adb("logcat", "-d", "-s", "AndroidRuntime:E"):
+    sys.exit(adb("logcat", "-d", "-s", "AndroidRuntime:E").decode())
+print("Alles in Ordnung")
