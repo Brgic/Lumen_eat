@@ -81,6 +81,8 @@ Jeder Push auf `main` löst einen Build aus, ausser es ändern sich nur Markdown
 | [`Ha.kt`](app/src/main/java/ch/lumen/eat/Ha.kt) | Abgleich mit Home Assistant |
 | [`Palette.kt`](app/src/main/java/ch/lumen/eat/Palette.kt) | Farbsystem aus einer Akzentfarbe |
 
-## Hinweise
+## Lizenz
 
-Privates Projekt ohne Verbindung zu Aldi, Lidl, Migros, Coop oder Home Assistant. Schrift: Roboto Flex unter der [SIL Open Font License](RobotoFlex-OFL.txt).
+Der Code steht unter der [MIT-Lizenz](LICENSE). Die Schrift Roboto Flex steht unter der [SIL Open Font License](RobotoFlex-OFL.txt).
+
+Privates Projekt ohne Verbindung zu Aldi, Lidl, Migros, Coop oder Home Assistant.
